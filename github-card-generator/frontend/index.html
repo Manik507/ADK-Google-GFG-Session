@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Dev Card Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0d1117;
+            --container-bg: #161b22;
+            --text-main: #f0f6fc;
+            --text-muted: #8b949e;
+            --accent-color: #238636;
+            --accent-hover: #2ea043;
+            --border-color: #30363d;
+            --error-color: #f85149;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .wrapper {
+            width: 100%;
+            max-width: 600px;
+            padding: 20px;
+            box-sizing: border-box;
+            text-align: center;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        h1 {
+            font-weight: 800;
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+            letter-spacing: -1px;
+        }
+
+        .subheading {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-bottom: 40px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 12px;
+            background: var(--container-bg);
+            padding: 8px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transition: var(--transition);
+        }
+
+        .input-group:focus-within {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 2px rgba(35, 134, 54, 0.2);
+        }
+
+        input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            padding: 12px 16px;
+            font-size: 1rem;
+            font-family: inherit;
+            outline: none;
+        }
+
+        button#generate-btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        button#generate-btn:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(35, 134, 54, 0.3);
+        }
+
+        button#generate-btn:active {
+            transform: translateY(0);
+        }
+
+        button#generate-btn:disabled {
+            background-color: #214d2a;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Skeleton State */
+        .skeleton {
+            display: none;
+            margin-top: 40px;
+            background: var(--container-bg);
+            border-radius: 15px;
+            height: 350px;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .skeleton::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            transform: translateX(-100%);
+            background-image: linear-gradient(
+                90deg,
+                rgba(255, 255, 255, 0) 0,
+                rgba(255, 255, 255, 0.05) 20%,
+                rgba(255, 255, 255, 0.1) 60%,
+                rgba(255, 255, 255, 0)
+            );
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            100% { transform: translateX(100%); }
+        }
+
+        /* Result Area */
+        #result-area {
+            display: none;
+            margin-top: 40px;
+            animation: fadeIn 0.6s ease-in-out;
+        }
+
+        .card-container {
+            width: 100%;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        .actions {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .share-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .share-btn:hover {
+            color: var(--text-main);
+            border-color: var(--text-muted);
+            background: rgba(255,255,255,0.05);
+        }
+
+        .error-msg {
+            display: none;
+            margin-top: 20px;
+            color: var(--error-color);
+            background: rgba(248, 81, 73, 0.1);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(248, 81, 73, 0.2);
+            font-size: 0.95rem;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="wrapper">
+        <h1>GitHub Dev Card Generator</h1>
+        <p class="subheading">Enter any public GitHub username</p>
+
+        <div class="input-group">
+            <input type="text" id="username" placeholder="e.g. torvalds" autocomplete="off">
+            <button id="generate-btn" onclick="generateCard()">Generate Card</button>
+        </div>
+
+        <div id="error" class="error-msg"></div>
+        <div id="skeleton" class="skeleton"></div>
+
+        <div id="result-area">
+            <div id="card-output" class="card-container"></div>
+            <div class="actions">
+                <button class="share-btn" onclick="copyUrl()">
+                    <span>📋</span> Copy Card URL
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '${BACKEND_URL}' || 'http://localhost:8080';
+        let currentCardUrl = '';
+
+        async function generateCard() {
+            const usernameInput = document.getElementById('username');
+            const btn = document.getElementById('generate-btn');
+            const skeleton = document.getElementById('skeleton');
+            const resultArea = document.getElementById('result-area');
+            const cardOutput = document.getElementById('card-output');
+            const errorDiv = document.getElementById('error');
+
+            const username = usernameInput.value.trim();
+            if (!username) {
+                showError('Please enter a GitHub username first!');
+                return;
+            }
+
+            // Reset UI State
+            hideError();
+            resultArea.style.display = 'none';
+            skeleton.style.display = 'block';
+            btn.disabled = true;
+            btn.innerText = 'Generating...';
+
+            try {
+                const response = await fetch(`${API_BASE}/generate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username })
+                });
+
+                if (!response.ok) {
+                    const errData = await response.json();
+                    throw new Error(errData.detail || 'Failed to generate card. User might not exist.');
+                }
+
+                const data = await response.json();
+                
+                // The ADK Agent returns the HTML in its response text
+                // We extract the HTML part (assuming the agent follows instructions to provide the HTML)
+                // For this implementation, we'll use the content of the response
+                
+                currentCardUrl = `${API_BASE}/card/${username}`;
+                
+                // If the agent returns a simple string, we might need to parse it.
+                // But since we are rendering the agent's response, we inject it.
+                cardOutput.innerHTML = data.response;
+                
+                skeleton.style.display = 'none';
+                resultArea.style.display = 'block';
+
+            } catch (err) {
+                skeleton.style.display = 'none';
+                showError(err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Generate Card';
+            }
+        }
+
+        function showError(msg) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.innerText = msg;
+            errorDiv.style.display = 'block';
+        }
+
+        function hideError() {
+            document.getElementById('error').style.display = 'none';
+        }
+
+        async function copyUrl() {
+            try {
+                await navigator.clipboard.writeText(currentCardUrl);
+                const btn = document.querySelector('.share-btn span');
+                btn.innerText = '✅ Copied!';
+                setTimeout(() => {
+                    btn.innerText = '📋';
+                }, 2000);
+            } catch (err) {
+                alert('Failed to copy URL');
+            }
+        }
+
+        // Allow Enter key to trigger generation
+        document.getElementById('username').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') generateCard();
+        });
+    </script>
+</body>
+</html>

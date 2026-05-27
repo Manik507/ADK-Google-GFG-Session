@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+fastmcp
+pydantic
+python-dotenv
+requests
+google-genai
+jinja2
